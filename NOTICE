@@ -1,0 +1,24 @@
+PocketScan
+Copyright 2026 gxhgf
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE file for the full text.
+
+Third-party components bundled in the APK:
+
+  * OpenCV 4.10.0 (https://opencv.org/)
+    Copyright (C) 2000-2024, Intel Corporation, all rights reserved.
+    Copyright (C) 2009-2011, Willow Garage Inc., all rights reserved.
+    Copyright (C) 2009-2016, NVIDIA Corporation, all rights reserved.
+    Copyright (C) 2010-2013, Advanced Micro Devices, Inc., all rights reserved.
+    Copyright (C) 2015-2024, OpenCV Foundation, all rights reserved.
+    Copyright (C) 2015-2024, Itseez Inc., all rights reserved.
+    Licensed under the Apache License, Version 2.0.
+
+  * AndroidX / Jetpack Compose (https://developer.android.com/jetpack)
+    Copyright (C) The Android Open Source Project
+    Licensed under the Apache License, Version 2.0.
+
+  * Kotlin standard library and kotlinx.coroutines (https://kotlinlang.org/)
+    Copyright (C) JetBrains s.r.o.
+    Licensed under the Apache License, Version 2.0.

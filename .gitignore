@@ -15,3 +15,11 @@ captures/
 # 本地测试导出的扫描件，不上传
 Scan_*.pdf
 *_对比_*.pdf
+
+# 签名密钥与口令：绝对不能进仓库
+keystore/
+*.jks
+keystore.properties
+
+# Kotlin 编译会话缓存
+.kotlin/

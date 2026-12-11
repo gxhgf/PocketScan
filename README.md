@@ -1,5 +1,9 @@
 # 口袋扫描（PocketScan）
 
+[![CI](https://github.com/gxhgf/PocketScan/actions/workflows/ci.yml/badge.svg)](https://github.com/gxhgf/PocketScan/actions/workflows/ci.yml)
+[![Release](https://github.com/gxhgf/PocketScan/actions/workflows/release.yml/badge.svg)](https://github.com/gxhgf/PocketScan/actions/workflows/release.yml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
 一个纯本地的 Android 文档扫描 MVP：**拍照 → 自动找边 → 透视校正 → 增强 → 多页管理 → 导出 PDF → 系统分享（微信/钉钉/邮件等）**。
 
 不联网、不需要账号、不做 OCR。扫描与 PDF 生成全部在手机本地完成。
@@ -10,10 +14,12 @@
 
 ## 下载安装
 
-到 [Releases](../../releases) 下载最新的 `app-debug.apk`，传到手机上安装即可（需要允许“安装未知来源应用”）。
+到 [Releases](../../releases) 下载最新的 `PocketScan-<版本>.apk`，传到手机上安装即可（需要允许“安装未知来源应用”）。
 
 - 系统要求：Android 7.0（API 24）及以上，arm64-v8a / armeabi-v7a
-- 当前为 v0.1.0 测试版，使用 Android debug 签名，升级安装时请先卸载旧版或保持同一签名
+- v0.1.1 起使用项目自己的 release 签名，后续版本可直接覆盖升级
+- v0.1.0 是 debug 签名，与 v0.1.1 签名不同；从 v0.1.0 升级请先卸载旧版
+- Release 里附有 `SHA256SUMS.txt`，可以用 `sha256sum -c` 校验下载的包
 
 ---
 
@@ -62,6 +68,34 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 > ./gradlew bundleRelease   # app/build/outputs/bundle/release/app-release.aab
 > ```
 > 如需在 x86_64 模拟器上跑，临时把 `abiFilters` 里加上 `x86_64` 即可。
+
+### 签名与发布
+
+release 包使用项目自己的签名密钥（v0.1.1 起）：
+
+- 密钥文件：`keystore/pocketscan-release.jks`，口令在同目录的 `keystore.properties`
+- 两者都已在 `.gitignore` 里，**不会进仓库**；请务必备份 `.jks`，丢失后无法再覆盖升级已发布版本
+- 本地构建：有 `keystore/keystore.properties` 时自动签名，没有时回退到 debug 签名（方便 fork 直接构建）
+
+```bash
+./gradlew assembleRelease
+# 产物：app/build/outputs/apk/release/app-release.apk
+```
+
+CI 首次使用前需要配置仓库 Secrets（`Settings → Secrets and variables → Actions`）：
+
+| Secret | 内容 |
+| --- | --- |
+| `RELEASE_KEYSTORE_BASE64` | `base64 -w0 keystore/pocketscan-release.jks` |
+| `RELEASE_STORE_PASSWORD` | keystore 口令 |
+| `RELEASE_KEY_ALIAS` | 密钥别名（默认 `pocketscan`） |
+| `RELEASE_KEY_PASSWORD` | 密钥口令 |
+
+推送 `v*` 标签即可自动构建签名 APK 并发 Release：
+
+```bash
+git tag v0.1.2 && git push origin v0.1.2
+```
 
 真机测试建议：
 
@@ -193,3 +227,23 @@ app/src/main/java/com/pocketscan/app/
 4. **导出图片**：按页导出 JPEG/PNG。
 5. **手势排序**：目前是“添加顺序 + 旋转”，可加拖拽重排。
 6. **边缘检测调优**：按场景（白板/票据/书籍）切换预处理策略；处理前先做一次降噪和自适应阈值。
+
+## 许可证
+
+本项目使用 [Apache License 2.0](LICENSE)。第三方组件（OpenCV、AndroidX、Kotlin）的版权声明见 [NOTICE](NOTICE)。
+
+```
+Copyright 2026 gxhgf
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+```

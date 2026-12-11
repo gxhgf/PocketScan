@@ -1,8 +1,26 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+// 签名配置：本地放在 keystore/keystore.properties（已 gitignore），
+// CI 里由 workflow 从 GitHub Secrets 还原成同样的文件。
+// 文件不存在时回退到 debug 签名，保证任何人 clone 下来都能构建。
+val keystorePropsFile = rootProject.file("keystore/keystore.properties")
+val keystoreProps = Properties().apply {
+    if (keystorePropsFile.exists()) {
+        keystorePropsFile.inputStream().use { load(it) }
+    }
+}
+val hasReleaseKey = keystorePropsFile.exists() &&
+    keystoreProps.getProperty("storeFile")?.isNotBlank() == true
+
+// 版本号可以由 CI 用 -Ppocketscan.versionName=0.1.1 -Ppocketscan.versionCode=2 覆盖
+val appVersionName = (project.findProperty("pocketscan.versionName") as String?) ?: "0.1.1"
+val appVersionCode = (project.findProperty("pocketscan.versionCode") as String?)?.toInt() ?: 2
 
 android {
     namespace = "com.pocketscan.app"
@@ -12,13 +30,27 @@ android {
         applicationId = "com.pocketscan.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
         vectorDrawables { useSupportLibrary = true }
         // 真正的安卓手机只有 arm64-v8a / armeabi-v7a 两种架构。
         // OpenCV 默认带 4 个 ABI 的 .so，x86/x86_64 拷进包只给模拟器用，
         // 白白多出约 90MB，这里只保留手机架构。
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+    }
+
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
     }
 
     buildTypes {
@@ -29,6 +61,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // 没有 release 密钥（例如 fork 后直接构建）时用 debug 签名，至少能装能跑
+            signingConfig = if (hasReleaseKey) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 
