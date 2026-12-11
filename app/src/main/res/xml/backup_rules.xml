@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- 导出的 PDF 体积较大，不参与云备份；仍可通过“保存到下载”自行保管。 -->
+    <exclude domain="external" path="Documents/PocketScan" />
+</full-backup-content>

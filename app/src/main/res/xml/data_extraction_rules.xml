@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- 导出的 PDF 体积较大，不参与云备份。 -->
+        <exclude domain="external" path="Documents/PocketScan" />
+    </cloud-backup>
+    <!-- 换机迁移保留全部应用数据（含导出目录）。 -->
+    <device-transfer />
+</data-extraction-rules>
