@@ -3,6 +3,7 @@
 [![CI](https://github.com/gxhgf/PocketScan/actions/workflows/ci.yml/badge.svg)](https://github.com/gxhgf/PocketScan/actions/workflows/ci.yml)
 [![Release](https://github.com/gxhgf/PocketScan/actions/workflows/release.yml/badge.svg)](https://github.com/gxhgf/PocketScan/actions/workflows/release.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Privacy](https://img.shields.io/badge/privacy-no%20network%20%C2%B7%20no%20account-brightgreen.svg)](PRIVACY.md)
 
 一个纯本地的 Android 文档扫描 MVP：**拍照 → 自动找边 → 透视校正 → 增强 → 多页管理 → 导出 PDF → 系统分享（微信/钉钉/邮件等）**。
 
@@ -12,14 +13,68 @@
 
 ---
 
-## 下载安装
+## 下载与安装
 
-到 [Releases](../../releases) 下载最新的 `PocketScan-<版本>.apk`，传到手机上安装即可（需要允许“安装未知来源应用”）。
+### 官方渠道
 
-- 系统要求：Android 7.0（API 24）及以上，arm64-v8a / armeabi-v7a
-- v0.1.1 起使用项目自己的 release 签名，后续版本可直接覆盖升级
-- v0.1.0 是 debug 签名，与 v0.1.1 签名不同；从 v0.1.0 升级请先卸载旧版
-- Release 里附有 `SHA256SUMS.txt`，可以用 `sha256sum -c` 校验下载的包
+唯一的官方下载地址是本仓库的 [Releases](../../releases) 页面：
+
+- 最新版：<https://github.com/gxhgf/PocketScan/releases/latest>
+- 只认这里发布的 `PocketScan-<版本>.apk`。网盘、群文件、他人转存、第三方下载站里的同名安装包**都不是官方包**，请不要安装。
+
+### 系统要求
+
+- Android 7.0（API 24）及以上
+- 架构：arm64-v8a / armeabi-v7a（不支持 x86 模拟器）
+
+### 安装步骤
+
+1. 用**系统浏览器**打开上面的 Releases 链接（微信/QQ 内置浏览器可能拦截 APK，可点右上角“在浏览器打开”）；
+2. 下载 `PocketScan-<版本>.apk` 和 `SHA256SUMS.txt`；
+3. 按下方[安全与验真](#安全与验真)核对哈希；
+4. 点击安装，按系统提示允许“安装未知来源应用”；
+5. 安装完成后可以在系统设置里关掉该来源的安装权限。
+
+### 出现“未备案 / 开发者未验证”提示怎么办
+
+国内手机从应用商店之外安装 APK 时，系统或浏览器常会提示：
+
+- **“该应用未备案 / ICP 未备案”**：本项目通过 GitHub 分发，GitHub 域名无法做中国 ICP 备案，开发者也没有在手机厂商平台完成应用备案；
+- **“开发者未验证 / 未知开发者”**：安装包不是来自系统应用商店，手机无法核验发布者身份。
+
+这两类提示说明“来源没有经过平台认证”，**并不等于安装包被篡改**。判断依据应该是文件哈希和签名（见下节），确认一致后再继续安装。
+
+> 不要为了安装而关闭手机的安全防护/纯净模式，也不要安装来源不明的“破解版”“加速版”。如果希望彻底避免这类提示，需要走国内应用商店上架或完成 APP 备案——这是分发渠道问题，不是安装包本身能解决的。详见[分发与合规](#分发与合规)。
+
+### 安全与验真
+
+每个 Release 都附带 `SHA256SUMS.txt`，Release 说明里也会写出哈希：
+
+```bash
+# Linux / macOS
+sha256sum -c SHA256SUMS.txt
+
+# 或手动比对
+shasum -a 256 PocketScan-<版本>.apk
+```
+
+Windows：`certutil -hashfile PocketScan-<版本>.apk SHA256`。
+
+签名证书（v0.1.1 起固定，后续升级包必须一致）：
+
+```bash
+apksigner verify --print-certs PocketScan-<版本>.apk
+# 证书 SHA-256: e6b52e8541ac67cc4cebe5aec9ec8adbee3733458be485b746a3db261f4a59fc
+```
+
+- 哈希或证书对不上 → 立即停止安装并删除文件；
+- 如果将来更换签名，会在 Release 说明里明确标注，并提示需要先卸载旧版。
+
+### 升级与卸载
+
+- v0.1.1 起使用项目自己的 release 签名，后续小版本可直接覆盖升级；
+- v0.1.0 是 debug 签名，与 v0.1.1 不同，从 v0.1.0 升级需要**先卸载旧版**。卸载会删除应用内已导出的 PDF，请先分享或保存；
+- 应用私有目录（`Android/data/com.pocketscan.app/...`）会随卸载被系统清除，重要文件请提前导出。
 
 ---
 
@@ -215,9 +270,28 @@ app/src/main/java/com/pocketscan/app/
 
 ## 隐私
 
-- 没有 `INTERNET` 权限，代码中没有任何网络请求；也**不申请 `CAMERA` 权限**（拍照交给系统相机）。
-- 相机照片只写入应用缓存目录，导出/清空时删除。
-- 分享通过系统 `FileProvider` 授权单个文件，不暴露整个目录。
+完整说明见 [PRIVACY.md](PRIVACY.md)。要点：
+
+- **没有 `INTERNET` 权限**，代码中没有任何网络请求；也**不申请 `CAMERA` 权限**（拍照交给系统相机）。
+- 不申请存储读写权限，不收集设备信息，不集成统计、广告、推送或崩溃上报 SDK。
+- 相机照片只写入应用缓存目录，导出或清空时删除；导出的 PDF 保存在应用私有目录。
+- 分享通过系统 `FileProvider` 只授权单个文件，不暴露整个目录。
+- 扫描件可能包含身份证、合同、票据等敏感信息。App 本身不上传，但一旦你通过微信/邮件分享出去，文件就离开了本机，请自行评估接收方与传输渠道。
+- 导出的 PDF **没有加密或水印**，重要文件请自行加密保管。
+
+## 分发与合规
+
+本项目主要通过 GitHub Releases 侧载分发，这与上架国内应用商店是两种不同的合规路径：
+
+- **侧载（当前方式）**：下载和更新不依赖任何商店，用户会看到“未知来源/未备案/开发者未验证”等提示，需要用户自行核对哈希与签名后安装。
+- **国内应用商店**：需要完成开发者实名认证、应用备案（工信部 APP 备案）、隐私政策与权限说明，通常还需要软著等材料；通过商店安装一般不会再出现上述提示。
+- **自建下载页**：如果使用境内域名和服务器，需要 ICP 备案并启用 HTTPS；ICP 备案不等于 APP 备案，两者是不同要求。
+
+无论哪种方式，都请只从官方地址下载，并核对 `SHA256SUMS.txt`。本项目不会要求用户关闭系统安全防护，也不会提供“破解版”“去限制版”。
+
+## 安全问题反馈
+
+发现安装包被篡改、签名不一致或存在安全问题时，请通过 [Issues](../../issues) 反馈（不要附带含个人信息的扫描件），详见 [SECURITY.md](SECURITY.md)。
 
 ## 后续可加
 
